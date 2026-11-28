@@ -2900,56 +2900,6 @@
       "160814808379c50045"
     ],
     "blocks": {
-      "4697538150380142411": {
-        "type": "shopify://apps/stamped-product-reviews-ugc/blocks/reviews-popup/a103faaf-2125-4b0e-89fa-de5149736723",
-        "disabled": false,
-        "settings": {
-          "layout": "horizontal",
-          "effect": "slidetop",
-          "delay_seconds": 3,
-          "show_seconds": 10,
-          "pause_seconds": 10,
-          "position": "bottomleft",
-          "color_background": "",
-          "color_star": "",
-          "color_text": "",
-          "review_ids": "",
-          "product_ids": "",
-          "category": "",
-          "product_brand": "",
-          "tags": "",
-          "min_rating": "none",
-          "fill_empty": false,
-          "random": false,
-          "with_photos": false
-        }
-      },
-      "1575957009345749421": {
-        "type": "shopify://apps/stamped-product-reviews-ugc/blocks/side-drawer/a103faaf-2125-4b0e-89fa-de5149736723",
-        "disabled": true,
-        "settings": {
-          "show_avatar": true,
-          "position": "left",
-          "text": "",
-          "title": "",
-          "link": "",
-          "link_text": "",
-          "background_color": "",
-          "style_color_button_text": "",
-          "style_color_star": "",
-          "style_color_text": "",
-          "style_color_link": "",
-          "review_ids": "",
-          "product_ids": "",
-          "category": "",
-          "product_brand": "",
-          "tags": "",
-          "min_rating": "none",
-          "fill_empty": false,
-          "random": false,
-          "with_photos": false
-        }
-      },
       "11724500921838622758": {
         "type": "shopify://apps/frequently-bought-together/blocks/app-embed-block/b1a8cbea-c844-4842-9529-7c62dbab1b1f",
         "disabled": false,
