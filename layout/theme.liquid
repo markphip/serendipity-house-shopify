@@ -3,7 +3,6 @@
 <!--[if IE 9 ]><html class="ie9 no-js"> <![endif]-->
 <!--[if (gt IE 9)|!(IE)]><!--> <html class="no-js" lang="{{ shop.locale }}"> <!--<![endif]-->
 <head>
-{% include 'booster-seo' %}{% render 'pagefly-head' %}
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
   <link rel="canonical" href="{{ canonical_url }}">
@@ -19,12 +18,12 @@
   <link rel="mask-icon" color="{{ settings.primary_accent_color }}">
   {%- endif -%}
 
-  {% comment %}<title>
-    {{ page_title }}{% if current_tags %}{% assign meta_tags = current_tags | join: ', ' %} &ndash; {{ 'general.meta.tags' | t: tags: meta_tags }}{% endif %}{% if current_page != 1 %} &ndash; {{ 'general.meta.page' | t: page: current_page }}{% endif %}{% unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless %}
-  </title>{% endcomment %}
+  <title>
+    {{ page_title | escape }}{% if current_tags %}{% assign meta_tags = current_tags | join: ', ' %} &ndash; {{ 'general.meta.tags' | t: tags: meta_tags | escape }}{% endif %}{% if current_page != 1 %} &ndash; {{ 'general.meta.page' | t: page: current_page | escape }}{% endif %}{% unless page_title contains shop.name %} &ndash; {{ shop.name | escape }}{% endunless %}
+  </title>
 
   {%- if page_description -%}
-    {% comment %}<meta name="description" content="{{ page_description | escape }}">{% endcomment %}
+    <meta name="description" content="{{ page_description | escape }}">
   {%- endif -%}
 
   {%- include 'social-meta-tags' -%}
@@ -94,9 +93,6 @@
   <!--[if (gt IE 9)|!(IE)]><!--><script src="{{ 'theme.min.js' | asset_url }}" defer="defer"></script><!--<![endif]-->
   <!--[if lte IE 9]><script src="{{ 'theme.min.js' | asset_url }}"></script><![endif]-->
   {{ content_for_header }}
-{% render 'minmaxify-head' %}
- 
-{% include 'pagefly-header' %}
 
 </head> 
 
@@ -115,9 +111,5 @@
 
     
   </div>
-  
-  <script async type="text/javascript" data-api-key="" id="stamped-script-widget" src="https://cdn-stamped-io.azureedge.net/files/widget.min.js"></script>
- {% include 'smile-initializer' %}
-
 </body>
 </html>
