@@ -58,11 +58,17 @@
         {%- if settings.collections_product_columns == '1' and settings.collections_product_ratio == 'auto' -%}
           {%- assign collection_single_column_auto = true -%}
         {%- endif -%}
-        {%- if settings.collections_product_ratio == 'false' or collection_single_column_auto -%}
-          <style media="screen">
-            {%- assign padding = 1 | divided_by: image.aspect_ratio | times: 100 | append: '%' -%}
-            #{{ wrapper_id }} .product_card__image-wrapper:before { padding-bottom: {{ padding }}; }
-          </style>
+        {%- comment -%}
+          product_grid_ratio_padding is set by sections with a product image ratio override;
+          the container's --product-grid-ratio then sizes every card in the grid.
+        {%- endcomment -%}
+        {%- if product_grid_ratio_padding == blank -%}
+          {%- if settings.collections_product_ratio == 'false' or collection_single_column_auto -%}
+            <style media="screen">
+              {%- assign padding = 1 | divided_by: image.aspect_ratio | times: 100 | append: '%' -%}
+              #{{ wrapper_id }} .product_card__image-wrapper:before { padding-bottom: {{ padding }}; }
+            </style>
+          {%- endif -%}
         {%- endif -%}
         {%- if settings.variant_rollover == true and product.images.size > 1 -%}
           {%- assign image = product.media[1].preview_image -%}
@@ -173,6 +179,6 @@
     
   </figure>
 </div>
-{%- if settings.collections_product_ratio == 'auto' and related_products_section != true -%}
+{%- if settings.collections_product_ratio == 'auto' and related_products_section != true and product_grid_ratio_padding == blank -%}
   {% include 'product-grid-item-auto-ratio' %}
 {%- endif -%}

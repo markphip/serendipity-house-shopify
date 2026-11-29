@@ -1,9 +1,20 @@
 <div class="featured-collection layout-{{ section.settings.product_count_range }}" data-section-id="{{ section.id }}" data-section-type="featured-collection-section">
   <div class="wrapper">
-    <div class="grid">
-
-      {%- assign collection = collections[section.settings.collection] -%}
-      {%- assign product_limit = section.settings.product_count_range -%}
+    {%- assign collection = collections[section.settings.collection] -%}
+    {%- assign product_limit = section.settings.product_count_range -%}
+    {%- liquid
+      assign product_grid_ratios = ''
+      if section.settings.product_image_ratio == 'auto'
+        for grid_product in collection.products limit: product_limit
+          assign product_grid_ratios = product_grid_ratios | append: grid_product.featured_media.preview_image.aspect_ratio | append: ','
+        endfor
+      endif
+    -%}
+    {%- capture product_grid_ratio_padding -%}
+      {%- render 'product-grid-ratio', ratio: section.settings.product_image_ratio, aspect_ratios: product_grid_ratios -%}
+    {%- endcapture -%}
+    {%- assign product_grid_ratio_padding = product_grid_ratio_padding | strip -%}
+    <div class="grid{% if product_grid_ratio_padding != blank %} product-grid--ratio{% endif %}"{% if product_grid_ratio_padding != blank %} style="--product-grid-ratio: {{ product_grid_ratio_padding }};"{% endif %}>
 
       <div class="box header">
         <div class="image-table">
@@ -30,6 +41,7 @@
       {% endfor %}
 
     </div>
+    {%- assign product_grid_ratio_padding = '' -%}
   </div>
 </div>
 
@@ -73,6 +85,26 @@
       "max": 12,
       "step": 2,
       "default": 6
+    },
+    {
+      "type": "header",
+      "content": "Product images"
+    },
+    {
+      "type": "select",
+      "id": "product_image_ratio",
+      "label": "Image ratio",
+      "options": [
+        { "value": "inherit", "label": "Use theme setting" },
+        { "value": "auto", "label": "Automatic (match product images)" },
+        { "value": "1-1", "label": "Square (1:1)" },
+        { "value": "3-4", "label": "Portrait (3:4)" },
+        { "value": "2-3", "label": "Portrait (2:3)" },
+        { "value": "4-3", "label": "Landscape (4:3)" },
+        { "value": "3-2", "label": "Landscape (3:2)" }
+      ],
+      "default": "inherit",
+      "info": "Gives every product image in this section the same frame. Automatic uses the most typical shape of the products shown. Images are only cropped if cropping is turned on in Theme settings > Product grid."
     }
   ],
   "presets": [

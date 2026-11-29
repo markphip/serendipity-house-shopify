@@ -2175,6 +2175,39 @@ a {
   @include transition(opacity 0.1s ease-out);
 }
 
+// Section-level product image ratio (see snippets/product-grid-ratio.liquid).
+// Every card shares one frame; images keep the theme's contain/cover behavior.
+.product-grid--ratio {
+  .product_card__image-wrapper:before {
+    padding-bottom: var(--product-grid-ratio);
+  }
+}
+
+// Align titles, prices and swatches across each row of a ratio-controlled grid
+.product-grid--ratio {
+  @include display-flexbox();
+  @include flex-wrap(wrap);
+  &:after {
+    content: none;
+  }
+  > .box.product {
+    @include display-flexbox();
+    > figure {
+      @include display-flexbox();
+      @include flex-direction(column);
+      width: 100%;
+      > figcaption {
+        @include display-flexbox();
+        @include flex-direction(column);
+        flex-grow: 1;
+        > span.price {
+          margin-top: auto;
+        }
+      }
+    }
+  }
+}
+
 // Card images
 .card__image-wrapper,
 .card__image {

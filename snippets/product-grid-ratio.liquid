@@ -1,0 +1,75 @@
+{%- doc -%}
+  Outputs the image container padding (for example `75%`) for a section-level
+  product image ratio override. Outputs nothing when the section should inherit
+  the theme's `collections_product_ratio` setting, so callers keep the legacy layout.
+
+  `auto` takes the median featured image shape and snaps it to the nearest
+  supported ratio, so every card in the grid shares one predictable frame.
+
+  @param {string} ratio - Section setting value: inherit, auto, 1-1, 3-4, 2-3, 4-3 or 3-2
+  @param {string} [aspect_ratios] - Comma-separated featured image aspect ratios, used by `auto`
+
+  @example
+  {%- capture product_grid_ratio_padding -%}
+    {%- render 'product-grid-ratio', ratio: section.settings.product_image_ratio, aspect_ratios: ratios -%}
+  {%- endcapture -%}
+{%- enddoc -%}
+{%- liquid
+  assign selected_ratio = ratio
+
+  if ratio == 'auto'
+    assign selected_ratio = ''
+
+    # Zero-padded integer keys let the string-based sort filter order ratios numerically.
+    assign keys = ''
+    assign ratio_list = aspect_ratios | split: ','
+    for value in ratio_list
+      assign aspect_ratio = value | strip | plus: 0
+      if aspect_ratio > 0
+        assign key = aspect_ratio | times: 10000 | round | plus: 1000000
+        assign keys = keys | append: key | append: ','
+      endif
+    endfor
+
+    assign sorted_keys = keys | split: ',' | sort
+    if sorted_keys.size > 0
+      assign middle = sorted_keys.size | divided_by: 2 | floor
+      assign median_key = sorted_keys[middle] | plus: 0
+      assign remainder = sorted_keys.size | modulo: 2
+      if remainder == 0
+        assign lower_index = middle | minus: 1
+        assign median_key = sorted_keys[lower_index] | plus: median_key | divided_by: 2.0
+      endif
+      assign median = median_key | minus: 1000000 | divided_by: 10000.0
+
+      # Nearest supported ratio by proportional distance (width / height).
+      assign best_distance = 1000
+      assign candidates = '1-1:1.0,3-4:0.75,2-3:0.6667,4-3:1.3333,3-2:1.5' | split: ','
+      for candidate in candidates
+        assign candidate_parts = candidate | split: ':'
+        assign candidate_ratio = candidate_parts[1] | plus: 0
+        assign distance = median | divided_by: candidate_ratio
+        if distance < 1
+          assign distance = candidate_ratio | divided_by: median
+        endif
+        if distance < best_distance
+          assign best_distance = distance
+          assign selected_ratio = candidate_parts[0]
+        endif
+      endfor
+    endif
+  endif
+
+  case selected_ratio
+    when '1-1'
+      echo '100%'
+    when '3-4'
+      echo '133.333%'
+    when '2-3'
+      echo '150%'
+    when '4-3'
+      echo '75%'
+    when '3-2'
+      echo '66.667%'
+  endcase
+-%}
