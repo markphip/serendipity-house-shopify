@@ -137,12 +137,48 @@ preview. The test template is not part of this PR. No catalog data was changed.
   pass; the remaining checks passed after honoring a cooldown and spacing
   navigations. No bypass or request spoofing was used.
 
-Fullscreen attributes and `document.fullscreenEnabled=true` are verified.
-**Actual fullscreen entry remains a manual pre-merge check:** headless Edge
-declined the cross-frame fullscreen request with `TypeError: not granted`.
-Privacy-enhanced media decoding/seek behavior and a real merchant Theme Editor
-session also remain manual checks; they are not claimed as passed. Editor
-reconnection/duplicate registration is covered by the focused unit tests.
+#### Fullscreen and privacy-enhanced playback
+
+Headless Edge declined cross-frame fullscreen (`TypeError: not granted`), so
+these checks were rerun in **headed** Microsoft Edge 158 at 1280 px, driven over
+the DevTools protocol with trusted mouse and keyboard input. Each run used a
+fresh browser profile and cold cache. The localhost fixture used the snippet's
+`{% stylesheet %}` and `{% javascript %}` blocks verbatim, extracted at run
+time, plus the markup the snippet renders. It had two previews of catalog video
+`eFgvtxFJ3yM`: a standard `youtube.com/embed/...?rel=0` URL and a
+`youtube-nocookie.com/embed/...?start=30&rel=0` URL. Results were identical
+across repeated runs:
+
+- **Before interaction:** zero iframes and zero YouTube player, `googlevideo`, or
+  player-script requests. Only the `i.ytimg.com` thumbnail loads.
+- **Standard host:** a mouse click plays unmuted video, advancing 8.27 to
+  11.27 s. The container height stays at 508.23 px.
+- **Fullscreen:** one trusted click on YouTube's own "Enter full screen"
+  control sets the parent `document.fullscreenElement` to the preview
+  `IFRAME`. Playback continues in fullscreen (14.30 s, not paused). The
+  player's "Exit full screen" control leaves fullscreen and restores the
+  508.23 px height, with playback continuing. Escape could not be tested
+  because DevTools key events do not reach the browser's fullscreen UI.
+- **Privacy-enhanced host:** focusing the second preview and pressing Enter
+  loads `www.youtube-nocookie.com/embed/eFgvtxFJ3yM?start=30&rel=0&vq=720&autoplay=1`.
+  Focus moves to the iframe. Playback starts at the requested offset and
+  advances (38.20 to 41.20 s). No `youtube-nocookie.com` cookies are set.
+- **Seek:** a trusted click at the midpoint of the privacy-enhanced player's
+  "Seek slider" seeks from 44.33 to 261.29 s and keeps playing. A
+  programmatic seek to 120 s also decodes and resumes. The player's ArrowRight
+  shortcut did not seek reliably under automation, so it is not claimed.
+- **Independence:** both iframes play at the same time, and the first player
+  is unaffected by activating or seeking the second.
+- **Controls:** fullscreen leaves leftover state in a reused browser that makes
+  later fullscreen requests fail for any markup, including District's
+  original `<iframe allowfullscreen>`. With fresh browsers, the original
+  markup and the component's `allow="autoplay; encrypted-media;
+  picture-in-picture; fullscreen"` plus `allowfullscreen` iframe both entered
+  fullscreen on every run.
+
+The only remaining manual check is a real merchant Theme Editor session, which
+needs an authenticated admin browser and is not claimed as passed. Editor
+reconnection and duplicate registration are covered by the focused unit tests.
 
 ### Performance comparison
 
@@ -190,7 +226,8 @@ be presented as successful completion of the original catalog-wide objective.
 
 The final follow-up changes documentation and the component's focus-ring CSS
 only; the measured catalog routes do not load that CSS. Focused tests and Theme
-Check were rerun after the focus adjustment. The PR remains draft pending the
-manual fullscreen, privacy-enhanced playback, and Theme Editor checks above.
+Check were rerun after the focus adjustment. Fullscreen and privacy-enhanced
+playback/seek are verified above. The PR remains draft pending only the manual
+Theme Editor check.
 All temporary component and Lighthouse comparison themes were removed; the
 separate unpublished PR preview remains for review.
