@@ -10,7 +10,6 @@
         data-slide-count="{{ section.blocks.size }}"
         data-flickity-options='{
           "imagesLoaded": true,
-          "lazyLoad": 1,
           "adaptiveHeight": true,
           "autoPlay": {{ autoplay }},
           "wrapAround": true,
@@ -56,58 +55,76 @@
               <div class="slide__item-image">
             {% endif %}
 
-            <div class="slide__item-image-contain desktop">
-              {% if block.settings.image != blank %}
-                {% assign image = block.settings.image %}
-                {% assign image_widths = '400,600,800,900,1000,1200,1500,1800,2000,2400' %}
-                {% include 'theme-rias' %}
-                <img class="slide__image slide__image-desktop lazyload"
-                  src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
-                  data-src="{{ image_url_pattern }}"
-                  data-widths="[{{ image_widths }}]"
-                  data-aspectratio="{{ image.aspect_ratio }}"
-                  data-sizes="auto"
-                  alt="{{ image.alt | escape }}">
-                {% if forloop.first %}
-                <noscript>
-                  <img src="{{ image | img_url: '900x' }}" alt="{{ image.alt | escape }}">
-                </noscript>
+            {% assign image = block.settings.image %}
+            {% assign mobile_image = block.settings.mobile_image %}
+            {% assign padding_ratio = 40 %}
+            {% assign placeholder_src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==' %}
+            {% if section.settings.full_width %}
+              {% assign image_sizes = '100vw' %}
+            {% else %}
+              {% assign image_sizes = '(min-width: 1180px) 1180px, 100vw' %}
+            {% endif %}
+            {% if image != blank %}
+              {% assign padding_ratio = image.height | times: 100.0 | divided_by: image.width %}
+            {% endif %}
+            <div class="slide__item-image-contain">
+              {% if image != blank or mobile_image != blank %}
+                {% capture desktop_srcset -%}
+                  {%- assign widths = '400,600,800,900,1000,1200,1500,1800,2000,2400' | split: ',' -%}
+                  {%- assign max_width = image.width | at_most: 2400 -%}
+                  {%- if image != blank -%}
+                    {%- for width in widths -%}
+                      {%- assign candidate = width | plus: 0 -%}
+                      {%- if candidate < max_width -%}{{ image | image_url: width: candidate }} {{ candidate }}w, {% endif -%}
+                    {%- endfor -%}
+                    {{- image | image_url: width: max_width }} {{ max_width }}w
+                  {%- else -%}
+                    {{- placeholder_src -}}
+                  {%- endif -%}
+                {%- endcapture %}
+                {% if mobile_image != blank %}
+                  {% assign mobile_padding_ratio = mobile_image.height | times: 100.0 | divided_by: mobile_image.width %}
+                  {% capture mobile_srcset -%}
+                    {%- assign widths = '400,600,800,1000,1200' | split: ',' -%}
+                    {%- assign max_width = mobile_image.width | at_most: 1200 -%}
+                    {%- for width in widths -%}
+                      {%- assign candidate = width | plus: 0 -%}
+                      {%- if candidate < max_width -%}{{ mobile_image | image_url: width: candidate }} {{ candidate }}w, {% endif -%}
+                    {%- endfor -%}
+                    {{- mobile_image | image_url: width: max_width }} {{ max_width }}w
+                  {%- endcapture %}
                 {% endif %}
-                {% assign height = image.height | plus: 0 %}
-                {% assign width = image.width | plus: 0 %}
-                {% assign padding_ratio = height | times: 100 | divided_by: width %}
-              {% else %}
-                {% capture current %}{% cycle 1, 2 %}{% endcapture %}
-                {{ 'lifestyle-' | append: current | placeholder_svg_tag: 'placeholder-svg' }}
-                {% assign padding_ratio = 40 %}
-              {% endif %}
-            </div>
-
-            <div class="slide__item-image-contain mobile">
-              {% if block.settings.mobile_image != blank %}
-                {% assign image = block.settings.mobile_image %}
-                {% assign image_widths = '400,600,800,1000,1200' %}
-                {% include 'theme-rias' %}
-                <img class="slide__image slide__image-mobile lazyload"
-                  {% if forloop.first %}
-                  src="{{ image | img_url: '400x' }}"
-                  {% else %}
-                  src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+                <picture>
+                  {% if mobile_image != blank %}
+                    <source media="(max-width: 700px)"
+                      {% if forloop.first %}
+                        srcset="{{ mobile_srcset }}"
+                      {% else %}
+                        data-srcset="{{ mobile_srcset }}"
+                      {% endif %}
+                      sizes="{{ image_sizes }}" width="{{ mobile_image.width }}" height="{{ mobile_image.height }}">
                   {% endif %}
-                  data-preload="{{ image | img_url: '400x' }}"
-                  data-src="{{ image_url_pattern }}"
-                  data-widths="[{{ image_widths }}]"
-                  data-aspectratio="{{ image.aspect_ratio }}"
-                  data-sizes="auto"
-                  alt="{{ image.alt | escape }}">
-                {% if forloop.first %}
-                <noscript>
-                  <img src="{{ image | img_url: '400x' }}" alt="{{ image.alt | escape }}">
-                </noscript>
-                {% endif %}
-                {% assign height = image.height | plus: 0 %}
-                {% assign width = image.width | plus: 0 %}
-                {% assign mobile_padding_ratio = height | times: 100 | divided_by: width %}
+                  {% assign fallback_image = image | default: mobile_image %}
+                  <img class="slide__image{% unless forloop.first %} lazyload{% endunless %}"
+                    {% if forloop.first %}
+                      src="{% if image != blank %}{{ image | image_url: width: 900 }}{% else %}{{ placeholder_src }}{% endif %}"
+                      srcset="{{ desktop_srcset }}"
+                      loading="eager"
+                      fetchpriority="high"
+                    {% else %}
+                      src="{{ placeholder_src }}"
+                      data-srcset="{{ desktop_srcset }}"
+                    {% endif %}
+                    sizes="{{ image_sizes }}"
+                    width="{{ fallback_image.width }}" height="{{ fallback_image.height }}"
+                    alt="{{ fallback_image.alt | escape }}">
+                </picture>
+              {% endif %}
+              {% if image == blank %}
+                <div class="slide__placeholder">
+                  {% capture current %}{% cycle 1, 2 %}{% endcapture %}
+                  {{ 'lifestyle-' | append: current | placeholder_svg_tag: 'placeholder-svg' }}
+                </div>
               {% endif %}
             </div>
 
@@ -118,12 +135,13 @@
             {% endif %}
 
             <style media="screen">
-              #block-{{ block.id }} .slide__item-image-contain.desktop {
+              #block-{{ block.id }} .slide__item-image-contain {
                 position: relative;
                 height: 0;
                 padding-bottom: {{ padding_ratio }}%;
               }
-              #block-{{ block.id }} .slide__item-image-contain.desktop img {
+              #block-{{ block.id }} .slide__item-image-contain img,
+              #block-{{ block.id }} .slide__placeholder {
                 width: 100%;
                 height: 100%;
                 position: absolute;
@@ -156,26 +174,9 @@
               }
               
               {% if block.settings.mobile_image != blank %}
-              #block-{{ block.id }} .slide__item-image-contain.mobile {
-                display: none;
-                position: relative;
-                height: 0;
-                padding-bottom: {{ mobile_padding_ratio }}%;
-              }
-              #block-{{ block.id }} .slide__item-image-contain.mobile img {
-                width: 100%;
-                height: 100%;
-                position: absolute;
-                top: 0;
-                left: 0;
-              }
               @media (max-width: 700px) {
-                #block-{{ block.id }} .slide__item-image-contain.mobile { display: block; }
-                #block-{{ block.id }} .slide__item-image-contain.desktop { display: none; }
-              }
-              @media (min-width: 701px) {
-                #block-{{ block.id }} .slide__item-image-contain.mobile { display: none; }
-                #block-{{ block.id }} .slide__item-image-contain.desktop { display: block; }
+                #block-{{ block.id }} .slide__item-image-contain { padding-bottom: {{ mobile_padding_ratio }}%; }
+                #block-{{ block.id }} .slide__placeholder { display: none; }
               }
               @media (max-width: 600px) {
                 #block-{{ block.id }} .slide__item-content h2 { font-size: 24px; }
