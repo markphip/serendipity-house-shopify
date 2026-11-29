@@ -3437,6 +3437,14 @@
               event,
               isFullscreen
             ) {
+              $imageSlider.find('img[data-product-image-sizes]').each(function() {
+                this.setAttribute(
+                  'sizes',
+                  isFullscreen
+                    ? this.getAttribute('width') + 'px'
+                    : this.getAttribute('data-product-image-sizes')
+                );
+              });
               if (isFullscreen) {
                 $imageSlider.parent().addClass('is-fullscreen');
                 lazySizes.autoSizer.checkElems();
