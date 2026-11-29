@@ -13,7 +13,7 @@
           <div class="content" data-video-type="{{ section.settings.video_url.type }}" data-video-id="{{ section.settings.video_url.id }}">
             {% case section.settings.video_url.type %}
               {% when 'youtube' %}
-                <iframe src="//www.youtube.com/embed/{{ section.settings.video_url.id }}?vq=720" width="850" height="480" frameborder="0" allowfullscreen></iframe>
+                {% render 'youtube-preview', video_url: section.settings.video_url, video_id: section.settings.video_url.id, title: section.settings.title %}
               {% when 'vimeo' %}
                 <iframe src="https://player.vimeo.com/video/{{ section.settings.video_url.id }}?color={{ settings.primary_accent_color | remove: '#' }}&title=0&byline=0&portrait=0" width="850" height="480" frameborder="0" webkitallowfullscreen mozallowfullscreen allowfullscreen></iframe>
             {% endcase %}

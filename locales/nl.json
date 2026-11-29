@@ -9,6 +9,10 @@
  */
 {
   "general": {
+    "video": {
+      "title": "YouTube-video",
+      "play": "{{ title }} afspelen"
+    },
     "404": {
       "title": "404 pagina niet gevonden",
       "subtext_html": "De door u opgevraagde pagina bestaat niet. Klik <a href=\"/collections/all\"> hier </a> om verder te winkelen."

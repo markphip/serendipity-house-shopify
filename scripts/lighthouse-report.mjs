@@ -12,6 +12,11 @@ const pages = [
     handle: 'simply-white-paint-couture-mineral-paint',
     title: 'Simply White Paint Couture',
   },
+  { handle: 'birdsong', title: 'Birdsong' },
+  { handle: 'classic-elements', title: 'Classic Elements' },
+  { handle: 'rose-chintz-paint-inlay', title: 'Rose Chintz Paint Inlay' },
+  { handle: 'frida-decoupage-paper', title: 'Frida Decoupage Paper' },
+  { handle: 'decoupage-stencils', title: 'Decoupage & Stencils' },
 ];
 
 const phases = ['before', 'after'];
@@ -47,6 +52,7 @@ async function loadReport(directory, product, phase, run) {
     fcp: getMetric(report, 'first-contentful-paint', 'FCP', file),
     cls: getMetric(report, 'cumulative-layout-shift', 'CLS', file),
     tbt: getMetric(report, 'total-blocking-time', 'TBT', file),
+    bytes: getMetric(report, 'total-byte-weight', 'transferred bytes', file),
   };
 }
 
@@ -98,7 +104,7 @@ export async function buildReport({
         runs.map((run) => loadReport(resultsDir, page.handle, phase, run)),
       );
       data[phase] = Object.fromEntries(
-        ['score', 'lcp', 'fcp', 'cls', 'tbt'].map((key) => [
+        ['score', 'lcp', 'fcp', 'cls', 'tbt', 'bytes'].map((key) => [
           key,
           median(reports.map((report) => report[key])),
         ]),
@@ -108,7 +114,7 @@ export async function buildReport({
     const before = data.before;
     const after = data.after;
     rows.push(
-      `| ${page.title} | ${scoreCell(before.score, after.score)} | ${metricCell(before.lcp, after.lcp, formatSeconds)} | ${metricCell(before.fcp, after.fcp, formatSeconds)} | ${metricCell(before.cls, after.cls, formatCls)} | ${metricCell(before.tbt, after.tbt, formatMilliseconds)} |`,
+      `| ${page.title} | ${scoreCell(before.score, after.score)} | ${metricCell(before.lcp, after.lcp, formatSeconds)} | ${metricCell(before.fcp, after.fcp, formatSeconds)} | ${metricCell(before.cls, after.cls, formatCls)} | ${metricCell(before.tbt, after.tbt, formatMilliseconds)} | ${metricCell(before.bytes, after.bytes, (bytes) => `${Math.round(bytes).toLocaleString('en-US')} B`)} |`,
     );
   }
 
@@ -117,11 +123,11 @@ export async function buildReport({
     '## Lighthouse comparison',
     '',
     `Baseline: \`${baseSha.slice(0, 7)}\` → proposed merge: \`${headSha.slice(0, 7)}\``,
-    'Median of three Lighthouse runs per page, profile and theme. Products use mobile emulation; the homepage is measured on mobile and desktop. Simulated throttling and cold browser cache for each profile.',
+    'Median of three Lighthouse runs per page, profile and theme. Products and collections use mobile emulation; the homepage is measured on mobile and desktop. Simulated throttling and cold browser cache for each profile.',
     `Toolchain: ${lighthouseVersion}; ${chromeVersion}.`,
     '',
-    '| Page / profile | Performance score | LCP | FCP | CLS | TBT |',
-    '|---|---:|---:|---:|---:|---:|',
+    '| Page / profile | Performance score | LCP | FCP | CLS | TBT | Transferred bytes |',
+    '|---|---:|---:|---:|---:|---:|---:|',
     ...rows,
     '',
     'These are preview-theme lab measurements, not field data. Results are report-only; Lighthouse variability can affect small changes.',

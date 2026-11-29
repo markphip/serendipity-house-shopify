@@ -9,6 +9,10 @@
  */
 {
   "general": {
+    "video": {
+      "title": "Vídeo do YouTube",
+      "play": "Reproduzir {{ title }}"
+    },
     "404": {
       "title": "404 Página não encontrada",
       "subtext_html": "A página que você solicitou não existe. Clique <a href=\"/collections/all\">aqui</a> para voltar às compras."

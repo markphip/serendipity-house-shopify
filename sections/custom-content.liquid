@@ -60,10 +60,10 @@
                   </div>
                 {% endif %}
               {% when 'video' %}
-                <div class="content video__container video__container--default-ratio" data-video-type="{{ block.settings.video_url.type }}" data-video-id="{{ block.settings.video_url.id }}">
+                <div class="content video__container{% unless block.settings.video_url.type == 'youtube' %} video__container--default-ratio{% endunless %}" data-video-type="{{ block.settings.video_url.type }}" data-video-id="{{ block.settings.video_url.id }}">
                   {% case block.settings.video_url.type %}
                     {% when 'youtube' %}
-                      <iframe class="lazyload" data-src="//www.youtube.com/embed/{{ block.settings.video_url.id }}?vq=720" width="850" height="480" frameborder="0" allowfullscreen></iframe>
+                      {% render 'youtube-preview', video_url: block.settings.video_url, video_id: block.settings.video_url.id, title: section.settings.title, width: 16, height: 9 %}
                     {% when 'vimeo' %}
                       <iframe class="lazyload" data-src="https://player.vimeo.com/video/{{ block.settings.video_url.id }}?color={{ settings.primary_accent_color | remove: '#' }}&title=0&byline=0&portrait=0" width="850" height="480" frameborder="0" webkitallowfullscreen mozallowfullscreen allowfullscreen></iframe>
                   {% endcase %}

@@ -144,11 +144,12 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/lighthouse-results"
 
-          for page in boughs-of-holly simply-white-paint-couture-mineral-paint homepage-mobile homepage-desktop; do
+          for page in boughs-of-holly simply-white-paint-couture-mineral-paint homepage-mobile homepage-desktop birdsong classic-elements rose-chintz-paint-inlay frida-decoupage-paper decoupage-stencils; do
             profile=()
             case "$page" in
               homepage-mobile) route="/"; profile=(--form-factor=mobile) ;;
               homepage-desktop) route="/"; profile=(--preset=desktop) ;;
+              decoupage-stencils) route="/collections/decoupage-stencils"; profile=(--form-factor=mobile) ;;
               *) route="/products/${page}"; profile=(--form-factor=mobile) ;;
             esac
 
