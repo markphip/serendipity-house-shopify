@@ -36,7 +36,8 @@ third-party apps or published themes are modified.
   asset](../assets/theme.min.js) with local TypeScript AST refactoring; unrelated
   bundled code, including the product fullscreen handler, is byte-preserved.
   The replacement is printed without comments rather than reminifying the full
-  legacy bundle (local minifier installation was unavailable).
+  legacy bundle (local minifier installation was unavailable). The gzip payload
+  increases by 291 bytes (21,478 to 21,769 bytes).
 
 ## Automated validation
 
@@ -55,6 +56,34 @@ third-party apps or published themes are modified.
   assets with instrumentation disabled. JavaScript syntax, workflow YAML parsing
   and `git diff --check` pass.
 
+## Browser validation
+
+- Verified PR preview theme `169968730337` identifies itself as unpublished.
+  Fixed-viewport headless Edge checks, cache disabled, request exactly one first
+  slideshow candidate through initialization: 400 px at 390 px / DPR 1, 800 px at
+  390 px / DPR 1.75, and 1200 px at 1280 px / DPR 1. The desktop image slot is
+  1180 px wide. No fallback-900 or legacy RIAS duplicate is requested.
+- With JavaScript disabled at 390 px, the first image remains visible and requests
+  one 400 px candidate directly from HTML.
+- Locally rendered Liquid fixtures using shipped slideshow JS, vendor/lazysizes
+  bundles and District CSS select only the matching desktop/mobile image.
+  Different source aspect ratios reserve the expected space (portrait 1.5
+  height/width on mobile, landscape 0.4167 on desktop).
+- Multi-slide fixtures pass five-second autoplay, mobile dots, desktop arrows,
+  lazy loading after selection, source switching on resize, editor block
+  selection and teardown. Native first-image classes/sources remain outside
+  lazysizes ownership.
+- Touch emulation advances both baseline and candidate from slide 0 to slide 1
+  with identical input. The fixture includes District's existing global
+  touchmove guard; without it the browser cancels pointer dragging. That global
+  handler is unchanged; static single images no longer match its carousel target.
+- Simulated editor initialize/unload/reload/add/select/reorder/remove checks pass.
+  These are local DOM lifecycle checks, not a merchant-admin editing session.
+  Video fixtures retain Flickity and expected YTPlayer parameters on mobile and
+  desktop; the player is stubbed to avoid external playback. Unit tests also cover
+  mobile autoplay disabled. Real-device gestures and real YouTube playback remain
+  prudent pre-merge checks.
+
 ## Performance comparison
 
 [The existing PR workflow](../.github/workflows/lighthouse-pr.yml) also measures
@@ -64,10 +93,32 @@ Lighthouse 12.8.2, simulated throttling and cold browser cache.
 [The report](../scripts/lighthouse-report.mjs) includes median Performance, LCP,
 FCP, CLS and TBT, with raw JSON retained as workflow artifacts.
 
-Comparable medians and browser checks are pending the PR run. A meaningful target
-is at least 20% lower mobile median LCP, with no material desktop regression.
-The supplied production LCP is not used as the comparison baseline or as proof
-of improvement.
+[PR #27 comparison run](https://github.com/markphip/serendipity-house-shopify/actions/runs/46312553611)
+completed successfully. Baseline `b49a1c5` versus proposed merge `dbe6470`
+(implementation commit `234186f`), Lighthouse 12.8.2 / Chrome 158.0.8127.36:
+
+- **Homepage mobile:** Performance 44 to 50; median LCP **8.34 s to 5.49 s
+  (-34.3%)**; FCP 3.16 s to 2.84 s; TBT 1362 ms to 1314 ms; CLS 0.027 unchanged.
+- **Homepage desktop:** Performance 91 to 93; median LCP **1.85 s to 1.52 s
+  (-17.7%)**. FCP 0.84 s to 0.85 s, TBT 76 ms to 85 ms, CLS 0.001 to 0.002.
+  The small absolute changes in these secondary metrics are reported, not hidden;
+  desktop LCP and overall score improve.
+- Unchanged product controls: Boughs of Holly LCP 7.21 s to 7.36 s (+2.1%);
+  Simply White LCP 6.97 s to 6.83 s (-2.0%). This illustrates background lab noise.
+- All six candidate homepage audits pass LCP request discovery: eager loading,
+  high fetch priority and initial-document discoverability. The baseline image's
+  initiator is script/lazysizes; the candidate's initiator is the HTML parser.
+  Each homepage audit records exactly one slideshow image request.
+- Assertions against raw reports confirm at least 20% lower mobile median LCP,
+  improved desktop median LCP and non-decreasing Performance scores. The target
+  is met in this preview comparison. Both temporary comparison themes were
+  deleted by the workflow; the separate unpublished PR preview remains for review.
+
+These are preview lab results, not a fresh production PSI result or field data.
+Preview mobile TBT is much higher than the supplied production baseline; compare
+within this controlled workflow, not across the two environments. Other
+resources/rendering work still limit LCP. The follow-up commit changes
+documentation only.
 
 ## Regression risks and acceptance checks
 
