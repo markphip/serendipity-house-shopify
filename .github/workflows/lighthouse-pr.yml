@@ -1,0 +1,297 @@
+name: Shopify PR Lighthouse Comparison
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - closed
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: lighthouse-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    name: Compare mobile Lighthouse results
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !startsWith(github.event.pull_request.head.ref, 'sync/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      BASE_THEME_NAME: LHCI-PR-${{ github.event.pull_request.number }}-base
+      CANDIDATE_THEME_NAME: LHCI-PR-${{ github.event.pull_request.number }}-candidate
+
+    steps:
+      - name: Check out base theme
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+
+      - name: Check out proposed merge result
+        uses: actions/checkout@v7
+        with:
+          ref: refs/pull/${{ github.event.pull_request.number }}/merge
+          path: candidate
+          persist-credentials: false
+
+      - name: Record proposed merge commit
+        id: merge
+        run: echo "sha=$(git -C candidate rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Install Shopify CLI
+        run: npm install --global @shopify/cli@5.0.1
+
+      - name: Deploy isolated unpublished themes
+        id: themes
+        env:
+          SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_CLI_THEME_TOKEN }}
+          SHOPIFY_FLAG_STORE: ${{ vars.SHOPIFY_STORE }}
+          SHOPIFY_FLAG_NO_INPUT: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          deploy_theme() {
+            local path="$1"
+            local name="$2"
+            local output="$RUNNER_TEMP/${name}.json"
+            local themes="$RUNNER_TEMP/${name}-themes.json"
+            local theme_id
+
+            shopify theme list --json > "$themes"
+            theme_id=$(jq -r \
+              --arg name "$name" \
+              '.themes[] | select(.name == $name and .role == "unpublished") | .id' \
+              "$themes" | head -n 1)
+
+            if [[ -n "$theme_id" ]]; then
+              shopify theme push --path "$path" --theme "$theme_id" --json > "$output"
+            else
+              shopify theme push --path "$path" --unpublished --theme "$name" --json > "$output"
+              theme_id=$(jq -r '.theme.id // .id // empty' "$output")
+            fi
+
+            if [[ -z "$theme_id" ]]; then
+              shopify theme list --json > "$themes"
+              theme_id=$(jq -r \
+                --arg name "$name" \
+                '.themes[] | select(.name == $name and .role == "unpublished") | .id' \
+                "$themes" | head -n 1)
+            fi
+
+            if [[ -z "$theme_id" ]]; then
+              echo "::error::Could not identify unpublished theme $name."
+              cat "$output"
+              exit 1
+            fi
+
+            shopify theme list --json > "$themes"
+            if ! jq -e \
+              --arg name "$name" \
+              --argjson id "$theme_id" \
+              '.themes[] | select((.id | tonumber) == $id and .name == $name and .role == "unpublished")' \
+              "$themes" > /dev/null; then
+              echo "::error::Theme $name failed unpublished-theme verification."
+              exit 1
+            fi
+
+            echo "$theme_id"
+          }
+
+          BASE_THEME_ID=$(deploy_theme baseline "$BASE_THEME_NAME")
+          CANDIDATE_THEME_ID=$(deploy_theme candidate "$CANDIDATE_THEME_NAME")
+
+          echo "base_theme_id=$BASE_THEME_ID" >> "$GITHUB_OUTPUT"
+          echo "candidate_theme_id=$CANDIDATE_THEME_ID" >> "$GITHUB_OUTPUT"
+          echo "Both comparison themes are unpublished and verified."
+
+      - name: Install Lighthouse
+        run: npm install --global lighthouse@12.8.2
+
+      - name: Record browser versions
+        id: versions
+        run: |
+          echo "lighthouse=$(lighthouse --version)" >> "$GITHUB_OUTPUT"
+          echo "chrome=$(google-chrome --version)" >> "$GITHUB_OUTPUT"
+
+      - name: Run three mobile audits per product and theme
+        env:
+          BASE_THEME_ID: ${{ steps.themes.outputs.base_theme_id }}
+          CANDIDATE_THEME_ID: ${{ steps.themes.outputs.candidate_theme_id }}
+          SHOPIFY_FLAG_STORE: ${{ vars.SHOPIFY_STORE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/lighthouse-results"
+
+          for product in boughs-of-holly simply-white-paint-couture-mineral-paint; do
+            for run in 1 2 3; do
+              for phase in before after; do
+                if [[ "$phase" == before ]]; then
+                  theme_id="$BASE_THEME_ID"
+                else
+                  theme_id="$CANDIDATE_THEME_ID"
+                fi
+
+                url="https://${SHOPIFY_FLAG_STORE}/products/${product}?preview_theme_id=${theme_id}&pb=0"
+                output="$RUNNER_TEMP/lighthouse-results/${product}.${phase}.${run}.json"
+
+                echo "Lighthouse $phase run $run: $product"
+                lighthouse "$url" \
+                  --only-categories=performance \
+                  --form-factor=mobile \
+                  --throttling-method=simulate \
+                  --output=json \
+                  --output-path="$output" \
+                  --chrome-flags="--headless --no-sandbox" \
+                  --quiet
+              done
+            done
+          done
+
+      - name: Build comparison report
+        run: |
+          node candidate/scripts/lighthouse-report.mjs \
+            --results-dir "$RUNNER_TEMP/lighthouse-results" \
+            --output "$RUNNER_TEMP/lighthouse-report.md" \
+            --run-url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --base-sha "${{ github.event.pull_request.base.sha }}" \
+            --head-sha "${{ steps.merge.outputs.sha }}" \
+            --lighthouse-version "${{ steps.versions.outputs.lighthouse }}" \
+            --chrome-version "${{ steps.versions.outputs.chrome }}"
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-pr-${{ github.event.pull_request.number }}-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/lighthouse-results/
+            ${{ runner.temp }}/lighthouse-report.md
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Delete comparison themes
+        if: always()
+        env:
+          SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_CLI_THEME_TOKEN }}
+          SHOPIFY_FLAG_STORE: ${{ vars.SHOPIFY_STORE }}
+          SHOPIFY_FLAG_NO_INPUT: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopify theme list --json > "$RUNNER_TEMP/themes-cleanup.json"
+
+          for name in "$BASE_THEME_NAME" "$CANDIDATE_THEME_NAME"; do
+            theme_id=$(jq -r \
+              --arg name "$name" \
+              '.themes[] | select(.name == $name and .role == "unpublished") | .id' \
+              "$RUNNER_TEMP/themes-cleanup.json" | head -n 1)
+
+            if [[ -n "$theme_id" ]]; then
+              shopify theme delete --theme "$theme_id" --force
+            fi
+          done
+
+  comment:
+    name: Publish Lighthouse comparison
+    needs: compare
+    if: >-
+      needs.compare.result == 'success' &&
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !startsWith(github.event.pull_request.head.ref, 'sync/')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+
+    steps:
+      - name: Download Lighthouse reports
+        uses: actions/download-artifact@v4
+        with:
+          name: lighthouse-pr-${{ github.event.pull_request.number }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/lighthouse-artifact
+
+      - name: Create or update PR comparison comment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          MARKER="<!-- shopify-lighthouse-comparison -->"
+          BODY=$(cat "$RUNNER_TEMP/lighthouse-artifact/lighthouse-report.md")
+          COMMENT_ID=$(gh api \
+            "repos/$GH_REPO/issues/$PR_NUMBER/comments" \
+            --paginate \
+            --jq ".[] | select(.body | contains(\"$MARKER\")) | .id" \
+            | head -n 1)
+
+          if [[ -n "$COMMENT_ID" ]]; then
+            gh api \
+              --method PATCH \
+              "repos/$GH_REPO/issues/comments/$COMMENT_ID" \
+              -f body="$BODY" > /dev/null
+          else
+            gh pr comment "$PR_NUMBER" --body "$BODY"
+          fi
+
+  cleanup:
+    name: Clean up comparison themes
+    if: >-
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !startsWith(github.event.pull_request.head.ref, 'sync/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Install Shopify CLI
+        run: npm install --global @shopify/cli@5.0.1
+
+      - name: Delete comparison themes
+        env:
+          SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_CLI_THEME_TOKEN }}
+          SHOPIFY_FLAG_STORE: ${{ vars.SHOPIFY_STORE }}
+          SHOPIFY_FLAG_NO_INPUT: "1"
+          BASE_THEME_NAME: LHCI-PR-${{ github.event.pull_request.number }}-base
+          CANDIDATE_THEME_NAME: LHCI-PR-${{ github.event.pull_request.number }}-candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopify theme list --json > themes.json
+
+          for name in "$BASE_THEME_NAME" "$CANDIDATE_THEME_NAME"; do
+            theme_id=$(jq -r \
+              --arg name "$name" \
+              '.themes[] | select(.name == $name and .role == "unpublished") | .id' \
+              themes.json | head -n 1)
+
+            if [[ -n "$theme_id" ]]; then
+              shopify theme delete --theme "$theme_id" --force
+            fi
+          done
