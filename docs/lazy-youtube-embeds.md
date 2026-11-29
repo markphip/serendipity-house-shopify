@@ -81,5 +81,116 @@ schemas, and merchant settings are unchanged.
   description embeds have been optimized. No performance reduction is promised
   for pages containing only description embeds.
 
-Browser verification, lint comparisons, and measured Lighthouse results are
-recorded below once available.
+### Automated checks
+
+- `node --test tests/youtube_preview_test.js tests/lighthouse-report.test.mjs tests/slideshow_initialization_test.js tests/product_image_fullscreen_test.js`:
+  16 passing tests.
+- `ruby -W0 tests/youtube_preview_test.rb`: 2 tests / 18 assertions pass.
+- Shopify CLI Theme Check: **109 errors / 443 warnings both before and after**.
+  Comparing diagnostic occurrences by file/check/severity/message finds no new
+  errors. The new remote-thumbnail warning replaces the removed YouTube
+  lazysizes warning in the total; using YouTube's thumbnail CDN is intentional
+  and avoids copying/uploading merchant video assets.
+- Local Shopify toolkit validation (instrumentation disabled) accepts the new
+  snippet, Video section, and new translations. The full changed-file set still
+  reports pre-existing image-dimension and translation-key debt. The repository
+  CI Theme Check job is report-only (`continue-on-error`), not evidence of a
+  clean legacy theme. No unrelated errors are suppressed or fixed.
+- `git diff --check` passes. The four description-rendering sections, readable
+  and shipped theme JavaScript, and slideshow section are byte-unchanged.
+
+### Browser checks
+
+Tests used a separate verified unpublished theme with a temporary alternate
+product template containing a Video section and a second privacy-enhanced
+preview. The test template is not part of this PR. No catalog data was changed.
+
+- Local Microsoft Edge 158.0.4370.45, cold cache, 390 px and 1280 px viewports:
+  two previews, **zero YouTube player requests before interaction**, no iframe
+  elements, and no horizontal overflow. The link and image fill exactly the
+  reserved preview box. Mobile boxes measure 390 x 220.23 and 390 x 219.38;
+  the contained desktop Video measures 1180 x 666.34.
+- Enter activates the first preview while the second remains a link; Space
+  independently activates the second. Focus moves to the new iframe. The first
+  container's 666.34 px height is identical before and after activation.
+  The final keyboard-focus indicator has a 3 px white border and 3 px black
+  outline, verified in a rendered fixture with keyboard Tab and `:focus-visible`,
+  so it remains distinguishable against light or dark thumbnails.
+- Real standard-host playback in Edge was observed advancing from 6.73 to
+  9.23 seconds, with `paused=false` and `readyState=4`. The privacy-enhanced
+  iframe retains its original host, `start=30`, and `rel=0`; both activated
+  iframe URLs have autoplay enabled.
+- With JavaScript disabled, both previews remain visible ordinary links with
+  their accessible names and no iframe. Activating the first navigates to its
+  original YouTube watch URL.
+- All four requested products, Decoupage & Stencils, and the unaffected Simply
+  White Paint Couture product were compared against the isolated baseline at
+  both widths (12 page/profile checks). Description text, description iframe
+  sources, JSON-LD script content, and description widths match exactly.
+  Neither theme overflows horizontally. Mobile/desktop screenshots were
+  inspected for representative product, collection, and preview layouts.
+- Each of the five affected catalog pages **still loads its original single
+  description iframe before interaction**, as expected for the approved scope.
+  Simply White has no description video and makes no YouTube player requests.
+  Birdsong also loads no preview-component assets when the component is absent.
+- Local storefront requests encountered HTTP 429 during the initial desktop
+  pass; the remaining checks passed after honoring a cooldown and spacing
+  navigations. No bypass or request spoofing was used.
+
+Fullscreen attributes and `document.fullscreenEnabled=true` are verified.
+**Actual fullscreen entry remains a manual pre-merge check:** headless Edge
+declined the cross-frame fullscreen request with `TypeError: not granted`.
+Privacy-enhanced media decoding/seek behavior and a real merchant Theme Editor
+session also remain manual checks; they are not claimed as passed. Editor
+reconnection/duplicate registration is covered by the focused unit tests.
+
+### Performance comparison
+
+[PR #29 Lighthouse run](https://github.com/markphip/serendipity-house-shopify/actions/runs/46317053672)
+completed successfully: **54 audits**, three interleaved before/after runs for
+each of nine page/profile combinations on verified unpublished themes.
+Baseline `9d433d9` versus proposed merge `21b5721`, Lighthouse 12.8.2 /
+Chrome 158.0.8127.36, simulated throttling and cold browser cache.
+The workflow artifacts and PR bot comment contain the full report, including
+FCP and CLS, and all raw JSON reports.
+
+Requested mobile page medians, before to after:
+
+- **Birdsong:** transferred 5,917,783 to 5,748,509 B (-2.9%); TBT 2640 to
+  2398 ms (-9.2%); LCP 10.87 to 7.67 s (-29.5%); Performance 35 to 36.
+- **Classic Elements:** transferred 6,065,646 to 5,623,895 B (-7.3%); TBT 2451
+  to 2534 ms (+3.4%); LCP 8.57 to 8.84 s (+3.2%); Performance 37 to 36.
+- **Rose Chintz Paint Inlay:** transferred 7,990,323 to 8,017,291 B (+0.3%);
+  TBT 2500 to 2485 ms (-0.6%); **LCP 10.03 to 12.63 s (+26.0%)**;
+  Performance 34 to 34.
+- **Frida Decoupage Paper:** transferred 6,144,181 to 6,206,162 B (+1.0%);
+  TBT 2419 to 2366 ms (-2.2%); **LCP 9.17 to 11.34 s (+23.8%)**;
+  Performance 35 to 34.
+- **Decoupage & Stencils:** transferred 5,697,545 to 5,151,728 B (-9.6%);
+  TBT 2322 to 2281 ms (-1.8%); LCP 10.08 to 10.79 s (+7.0%);
+  Performance 38 to 37.
+- **Unaffected Simply White:** transferred 4,832,547 to 4,831,441 B
+  (approximately unchanged); TBT 1752 to 1715 ms (-2.1%); LCP 7.14 to
+  7.16 s (+0.2%); Performance 39 to 40.
+
+**No catalog performance win is established.** These pages do not render the
+newly optimized structured-video blocks. Raw network audits confirm that
+YouTube description-player requests persist in every run of the five affected
+routes, and no preview-component assets are downloaded on any of the six
+requested routes. Simply White has zero YouTube transfers in all six runs.
+The collection's YouTube-domain median transfer alone varies from 1,142,982
+to 645,436 B despite retaining its eager description iframe; this is not
+evidence of click-to-play optimization.
+
+The large LCP regressions above are reported, not hidden. Unchanged Boughs of
+Holly also swings from 7.20 to 3.73 s (-48.2%), while homepage desktop
+Performance falls from 92 to 89. These lab measurements are variable and do
+not isolate a causal benefit or regression from this component. They must not
+be presented as successful completion of the original catalog-wide objective.
+
+The final follow-up changes documentation and the component's focus-ring CSS
+only; the measured catalog routes do not load that CSS. Focused tests and Theme
+Check were rerun after the focus adjustment. The PR remains draft pending the
+manual fullscreen, privacy-enhanced playback, and Theme Editor checks above.
+All temporary component and Lighthouse comparison themes were removed; the
+separate unpublished PR preview remains for review.
