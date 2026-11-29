@@ -4,7 +4,9 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const products = [
+const pages = [
+  { handle: 'homepage-mobile', title: 'Homepage (mobile)' },
+  { handle: 'homepage-desktop', title: 'Homepage (desktop)' },
   { handle: 'boughs-of-holly', title: 'Boughs of Holly' },
   {
     handle: 'simply-white-paint-couture-mineral-paint',
@@ -42,6 +44,7 @@ async function loadReport(directory, product, phase, run) {
   return {
     score: score * 100,
     lcp: getMetric(report, 'largest-contentful-paint', 'LCP', file),
+    fcp: getMetric(report, 'first-contentful-paint', 'FCP', file),
     cls: getMetric(report, 'cumulative-layout-shift', 'CLS', file),
     tbt: getMetric(report, 'total-blocking-time', 'TBT', file),
   };
@@ -88,14 +91,14 @@ export async function buildReport({
 }) {
   const rows = [];
 
-  for (const product of products) {
+  for (const page of pages) {
     const data = {};
     for (const phase of phases) {
       const reports = await Promise.all(
-        runs.map((run) => loadReport(resultsDir, product.handle, phase, run)),
+        runs.map((run) => loadReport(resultsDir, page.handle, phase, run)),
       );
       data[phase] = Object.fromEntries(
-        ['score', 'lcp', 'cls', 'tbt'].map((key) => [
+        ['score', 'lcp', 'fcp', 'cls', 'tbt'].map((key) => [
           key,
           median(reports.map((report) => report[key])),
         ]),
@@ -105,20 +108,20 @@ export async function buildReport({
     const before = data.before;
     const after = data.after;
     rows.push(
-      `| ${product.title} | ${scoreCell(before.score, after.score)} | ${metricCell(before.lcp, after.lcp, formatSeconds)} | ${metricCell(before.cls, after.cls, formatCls)} | ${metricCell(before.tbt, after.tbt, formatMilliseconds)} |`,
+      `| ${page.title} | ${scoreCell(before.score, after.score)} | ${metricCell(before.lcp, after.lcp, formatSeconds)} | ${metricCell(before.fcp, after.fcp, formatSeconds)} | ${metricCell(before.cls, after.cls, formatCls)} | ${metricCell(before.tbt, after.tbt, formatMilliseconds)} |`,
     );
   }
 
   return [
     '<!-- shopify-lighthouse-comparison -->',
-    '## Mobile Lighthouse comparison',
+    '## Lighthouse comparison',
     '',
     `Baseline: \`${baseSha.slice(0, 7)}\` → proposed merge: \`${headSha.slice(0, 7)}\``,
-    'Median of three Lighthouse runs per product and theme. Mobile emulation, simulated throttling, and cold browser cache.',
+    'Median of three Lighthouse runs per page, profile and theme. Products use mobile emulation; the homepage is measured on mobile and desktop. Simulated throttling and cold browser cache for each profile.',
     `Toolchain: ${lighthouseVersion}; ${chromeVersion}.`,
     '',
-    '| Product | Performance score | LCP | CLS | TBT |',
-    '|---|---:|---:|---:|---:|',
+    '| Page / profile | Performance score | LCP | FCP | CLS | TBT |',
+    '|---|---:|---:|---:|---:|---:|',
     ...rows,
     '',
     'These are preview-theme lab measurements, not field data. Results are report-only; Lighthouse variability can affect small changes.',
