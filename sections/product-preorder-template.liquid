@@ -253,17 +253,15 @@
   "description": {{ product.description | strip_html | json }},
   {%- if current_variant.sku != blank -%}
     "sku": {{ current_variant.sku | json }},
-  {%- else -%}
-    "sku": {{ current_variant.id | json }},
   {%- endif -%}
   {%- if current_variant.barcode.size == 12 -%}
-    "gtin12": {{ variant.barcode | json }},
+    "gtin12": {{ current_variant.barcode | json }},
   {%- endif -%}
   {%- if current_variant.barcode.size == 13 -%}
-    "gtin13": {{ variant.barcode | json }},
+    "gtin13": {{ current_variant.barcode | json }},
   {%- endif -%}
   {%- if current_variant.barcode.size == 14 -%}
-    "gtin14": {{ variant.barcode | json }},
+    "gtin14": {{ current_variant.barcode | json }},
   {%- endif -%}
   "brand": {
     "@type": "Thing",
@@ -271,11 +269,21 @@
   },
   "offers": [
     {%- for variant in product.variants -%}
+      {%- comment -%}
+        Variants that are only purchasable through "Continue selling when out of stock" are reported as PreOrder.
+      {%- endcomment -%}
+      {%- assign offer_availability = 'OutOfStock' -%}
+      {%- if variant.available -%}
+        {%- assign offer_availability = 'InStock' -%}
+        {%- if variant.inventory_management != blank and variant.inventory_policy == 'continue' and variant.inventory_quantity <= 0 -%}
+          {%- assign offer_availability = 'PreOrder' -%}
+        {%- endif -%}
+      {%- endif -%}
       {
         "@type" : "Offer",
-        "availability" : "http://schema.org/{% if product.available %}InStock{% else %}OutOfStock{% endif %}",
+        "availability" : "http://schema.org/{{ offer_availability }}",
         "itemCondition" : "http://schema.org/NewCondition",
-        "price" : {{ variant.price | divided_by: 100.00 | json }},
+        "price" : {{ variant.price | divided_by: 100.0 | json }},
         "priceCurrency" : {{ cart.currency.iso_code | json }},
         "url" : {{ shop.url | append: variant.url | json }},
         {%- if variant.image -%}
@@ -283,7 +291,7 @@
           "image": {{ variant.image.src | img_url: variant_image_size | prepend: "https:" | json }},
         {%- endif -%}
         {%- if variant.title != 'Default Title' -%}
-          "name" : "{{ product.title | strip_html | escape }} - {{ variant.title | escape }}",
+          "name" : {{ product.title | strip_html | append: ' - ' | append: variant.title | json }},
         {%- else -%}
           "name" : {{ product.title | json }},
         {%- endif -%}
@@ -298,10 +306,7 @@
         {%- endif -%}
         {%- if variant.sku != blank -%}
           "sku": {{ variant.sku | json }},
-        {%- else -%}
-          "sku": {{ variant.id | json }},
         {%- endif -%}
-        "priceValidUntil": "{{ 'now' | date: '%s' | plus: 31536000 | date: '%Y-%m-%d' | uri_encode | replace:'+','%20' }}",
         "seller": {
           "@type": "Organization",
           "name": {{ shop.name | json }}
