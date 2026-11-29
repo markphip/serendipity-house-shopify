@@ -5,12 +5,12 @@ import path from 'node:path';
 import test from 'node:test';
 import { buildReport } from '../scripts/lighthouse-report.mjs';
 
-const products = ['boughs-of-holly', 'simply-white-paint-couture-mineral-paint'];
+const pages = ['homepage-mobile', 'homepage-desktop', 'boughs-of-holly', 'simply-white-paint-couture-mineral-paint'];
 
 test('reports median Lighthouse metrics and relative changes', async () => {
   const resultsDir = await mkdtemp(path.join(os.tmpdir(), 'lighthouse-report-'));
   try {
-    for (const product of products) {
+    for (const page of pages) {
       for (const phase of ['before', 'after']) {
         for (const run of [1, 2, 3]) {
           const improved = phase === 'after';
@@ -19,12 +19,13 @@ test('reports median Lighthouse metrics and relative changes', async () => {
             categories: { performance: { score: improved ? 0.8 : 0.6 } },
             audits: {
               'largest-contentful-paint': { numericValue: improved ? 3000 + offset : 9000 + offset },
+              'first-contentful-paint': { numericValue: 1100 + offset },
               'cumulative-layout-shift': { numericValue: 0.03 },
               'total-blocking-time': { numericValue: improved ? 100 + offset : 300 + offset },
             },
           };
           await writeFile(
-            path.join(resultsDir, `${product}.${phase}.${run}.json`),
+            path.join(resultsDir, `${page}.${phase}.${run}.json`),
             JSON.stringify(report),
           );
         }
@@ -43,6 +44,8 @@ test('reports median Lighthouse metrics and relative changes', async () => {
     assert.match(markdown, /Baseline: `abcdef0` → proposed merge: `123456a`/);
     assert.match(markdown, /Toolchain: Lighthouse 12\.8\.2; Google Chrome 133\.0/);
     assert.match(markdown, /Boughs of Holly \| 60 → 80 \(\+20 pts\) \| 9\.02 s → 3\.02 s \(-66\.5%\)/);
+    assert.match(markdown, /Homepage \(mobile\) \| 60 → 80 \(\+20 pts\) \| 9\.02 s → 3\.02 s \(-66\.5%\) \| 1\.12 s → 1\.12 s \(0\.0%\)/);
+    assert.match(markdown, /Homepage \(desktop\) \| 60 → 80/);
     assert.match(markdown, /0\.030 → 0\.030 \(0\.0%\)/);
     assert.match(markdown, /workflow artifacts/);
   } finally {
@@ -57,13 +60,14 @@ test('fails clearly when an audit result is missing', async () => {
       categories: { performance: { score: 0.7 } },
       audits: {
         'largest-contentful-paint': { numericValue: 4000 },
+        'first-contentful-paint': { numericValue: 1100 },
         'cumulative-layout-shift': { numericValue: 0.02 },
       },
     };
     for (const phase of ['before', 'after']) {
       for (const run of [1, 2, 3]) {
         await writeFile(
-          path.join(resultsDir, `boughs-of-holly.${phase}.${run}.json`),
+          path.join(resultsDir, `homepage-mobile.${phase}.${run}.json`),
           JSON.stringify(report),
         );
       }

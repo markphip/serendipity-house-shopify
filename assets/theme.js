@@ -1506,40 +1506,19 @@
     function init($container) {
       var $carousel = $container.find('.slideshow-carousel');
 
-      // Preload mobile or desktop slide images based on width
-      var mobileWidth = 700;
-      var $slideItem = $carousel.find('.slide__item');
-      $(window).on('resize', function() {
-        $slideItem.each(function(i) {
-          var $responsiveImg;
-          if ($(window).width() > mobileWidth) {
-            $responsiveImg = $(this).find('img.slide__image-desktop');
-          } else {
-            $responsiveImg = $(this).find('img.slide__image-mobile');
-            if ($responsiveImg.length < 1) {
-              $responsiveImg = $(this).find('img.slide__image-desktop');
-            }
-          }
-
-          if ($responsiveImg.hasClass('lazymanual')) {
-            $responsiveImg
-              .attr('src', $responsiveImg.attr('data-preload'))
-              .removeAttr('data-preload');
-            $responsiveImg.removeClass('lazymanual').addClass('lazyload');
-          }
-        });
-      });
-
+      var $videoSlides = $container.find('.slide__item-video');
       var flickityOptions = $carousel.data('flickity-options');
-      // Pass options from data attribute object
-      $carousel.flickity(flickityOptions);
+      if ($carousel.find('.slide__item').length > 1 || $videoSlides.length || Shopify.designMode) {
+        $carousel.flickity(flickityOptions);
+      } else {
+        $carousel.removeAttr('data-flickity-options');
+      }
       $carousel
         .parent()
         .find('.flickity-page-dots.placeholder')
         .remove();
 
       // Load YouTube videos
-      var $videoSlides = $container.find('.slide__item-video');
       $videoSlides.each(function() {
         var $slideVideo = $(this).find('.slide__item-image');
         var videoId = $(this).data('video-id');
@@ -1573,26 +1552,27 @@
       var $carousel = $block.closest('.slideshow-carousel');
       var slideIndex = $block.data('slide-index');
       // Pause flickity and select the current block
-      $carousel.flickity('pausePlayer');
-      $carousel.flickity('select', slideIndex, true, true);
-      // Lazyload all images
-      $carousel
-        .find('img')
-        .removeClass('.lazymanual')
-        .addClass('lazyload');
+      if ($carousel.data('flickity')) {
+        $carousel.flickity('pausePlayer');
+        $carousel.flickity('select', slideIndex, true, true);
+      }
     }
     function blockDeselect(evt) {
       var $block = $('#block-' + evt.detail.blockId);
       var $carousel = $block.closest('.slideshow-carousel');
       // Unpause player
-      $carousel.flickity('unpausePlayer');
+      if ($carousel.data('flickity')) {
+        $carousel.flickity('unpausePlayer');
+      }
     }
     // Unload
     function unload(evt) {
       var $section = $('.slideshow-' + evt.detail.sectionId);
       var $carousel = $section.find('.slideshow-carousel');
       // Destroy flickity to be rebuilt
-      $carousel.flickity('destroy');
+      if ($carousel.data('flickity')) {
+        $carousel.flickity('destroy');
+      }
 
       // Destroy YouTube
       var $slideVideo = $section.find('.slide__item-video .slide__item-image');
