@@ -53,19 +53,45 @@
               <a href="{{ image_highresolution }}" id="CardImageContainer-{{ image.id }}" class="card__image-container" target="_blank" tabindex="-1">
                 {%- assign image_widths = '85,100,200,295,394,590,720,800,1200' -%}
                 {%- include 'theme-rias' -%}
-                <img id="ProductImage-{{ section.id }}-{{ image.id }}" class="lazyload"
+                <img id="ProductImage-{{ section.id }}-{{ image.id }}"
+                  {% if eager_product_image and media == active_image %}
+                    src="{{ image | image_url: width: 590 }}"
+                    srcset="{%- assign native_image_widths = image_widths | split: ',' | uniq -%}
+                      {%- for native_image_width in native_image_widths -%}
+                        {%- assign native_image_width_number = native_image_width | plus: 0 -%}
+                        {{ image | image_url: width: native_image_width_number }} {{ native_image_width }}w{% unless forloop.last %}, {% endunless %}
+                      {%- endfor -%}"
+                    {% capture product_image_sizes -%}
+                      {%- if product.images.size != 1 and section.settings.thumbnails_placement contains 'side' -%}
+                        (min-width: 1220px) min({{ image.width }}px, 559px), (min-width: 1001px) min({{ image.width }}px, calc(48.6111vw - 34.8611px)),
+                      {%- else -%}
+                        (min-width: 1220px) min({{ image.width }}px, 676px),
+                      {%- endif -%}
+                      (min-width: 801px) min({{ image.width }}px, calc(58.3333vw - 35.8333px)), min({{ image.width }}px, calc(100vw - 40px))
+                    {%- endcapture %}
+                    sizes="{{ product_image_sizes }}"
+                    data-product-image-sizes="{{ product_image_sizes }}"
+                    loading="eager"
+                    fetchpriority="high"
+                  {% else %}
+                  class="lazyload"
                   src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
-                  data-id="{{ image.id }}"
-                  data-section-id="{{ section.id }}"
                   data-src="{{ image_url_pattern }}"
                   data-widths="[{{ image_widths }}]"
                   data-aspectratio="{{ image.aspect_ratio }}"
                   data-sizes="auto"
+                  {% endif %}
+                  width="{{ image.width }}"
+                  height="{{ image.height }}"
+                  data-id="{{ image.id }}"
+                  data-section-id="{{ section.id }}"
                   data-position="{{ image.position | minus: 1 }}"
                   data-max-width="{{ image.width }}"
                   alt="{{ image.alt | escape }}">
                 <noscript>
-                  <img src="{{ image | img_url: '590x' }}" alt="{{ image.alt | escape }}">
+                  {% unless eager_product_image and media == active_image %}
+                    <img src="{{ image | img_url: '590x' }}" width="{{ image.width }}" height="{{ image.height }}" alt="{{ image.alt | escape }}">
+                  {% endunless %}
                 </noscript>
                 {% assign height = image.height | plus: 0 %}
                 {% assign width = image.width | plus: 0 %}
