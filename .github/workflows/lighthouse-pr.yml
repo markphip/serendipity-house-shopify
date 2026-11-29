@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   compare:
-    name: Compare mobile Lighthouse results
+    name: Compare Lighthouse results
     if: >-
       github.event.action != 'closed' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
@@ -134,7 +134,7 @@ jobs:
           echo "lighthouse=$(lighthouse --version)" >> "$GITHUB_OUTPUT"
           echo "chrome=$(google-chrome --version)" >> "$GITHUB_OUTPUT"
 
-      - name: Run three mobile audits per product and theme
+      - name: Run three audits per page, profile and theme
         env:
           BASE_THEME_ID: ${{ steps.themes.outputs.base_theme_id }}
           CANDIDATE_THEME_ID: ${{ steps.themes.outputs.candidate_theme_id }}
@@ -144,7 +144,14 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/lighthouse-results"
 
-          for product in boughs-of-holly simply-white-paint-couture-mineral-paint; do
+          for page in boughs-of-holly simply-white-paint-couture-mineral-paint homepage-mobile homepage-desktop; do
+            profile=()
+            case "$page" in
+              homepage-mobile) route="/"; profile=(--form-factor=mobile) ;;
+              homepage-desktop) route="/"; profile=(--preset=desktop) ;;
+              *) route="/products/${page}"; profile=(--form-factor=mobile) ;;
+            esac
+
             for run in 1 2 3; do
               for phase in before after; do
                 if [[ "$phase" == before ]]; then
@@ -153,13 +160,13 @@ jobs:
                   theme_id="$CANDIDATE_THEME_ID"
                 fi
 
-                url="https://${SHOPIFY_FLAG_STORE}/products/${product}?preview_theme_id=${theme_id}&pb=0"
-                output="$RUNNER_TEMP/lighthouse-results/${product}.${phase}.${run}.json"
+                url="https://${SHOPIFY_FLAG_STORE}${route}?preview_theme_id=${theme_id}&pb=0"
+                output="$RUNNER_TEMP/lighthouse-results/${page}.${phase}.${run}.json"
 
-                echo "Lighthouse $phase run $run: $product"
+                echo "Lighthouse $phase run $run: $page"
                 lighthouse "$url" \
                   --only-categories=performance \
-                  --form-factor=mobile \
+                  "${profile[@]}" \
                   --throttling-method=simulate \
                   --output=json \
                   --output-path="$output" \
