@@ -2875,6 +2875,7 @@
       },
       "featured_text_KfxHLG": {
         "type": "featured-text",
+        "disabled": true,
         "name": "Rich text",
         "settings": {
           "title": "Annual Customer Appreciation Event 11/26-11/30",
