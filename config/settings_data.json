@@ -2717,7 +2717,7 @@
         "settings": {
           "title": "Paint Couture Favorites",
           "center_heading": true,
-          "button_label": "",
+          "button_label": "Show me MORE!",
           "button_link": "shopify://collections/paint-couture-favorites",
           "collection": "paint-couture-favorites",
           "product_count_range": 8
