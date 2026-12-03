@@ -2922,7 +2922,7 @@
         "type": "shopify://apps/route-protection-tracking/blocks/settings/fb8ca446-3fcd-450e-b3b6-e8e3615553e2",
         "disabled": false,
         "settings": {
-          "variant": "preferred-checkout-container",
+          "variant": "preferred-checkout",
           "container_placement": ".checkout-buttons",
           "entrypoints": "input[name=\"checkout\"]",
           "custom_css": ""
