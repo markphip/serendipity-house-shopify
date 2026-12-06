@@ -15,9 +15,9 @@
                   data-widths="[{{ image_widths }}]"
                   data-aspectratio="{{ image.aspect_ratio }}"
                   data-sizes="auto"
-                  alt="{{ image.alt | escape }}">
+                  alt="{{ image.alt | default: section.settings.image_description | escape }}">
                 <noscript>
-                  <img class="card__image" src="{{ image | img_url: '590x' }}" alt="{{ image.alt | escape }}">
+                  <img class="card__image" src="{{ image | img_url: '590x' }}" alt="{{ image.alt | default: section.settings.image_description | escape }}">
                 </noscript>
               </div>
             {% else %}
@@ -71,6 +71,12 @@
       "type": "image_picker",
       "id": "image",
       "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "image_description",
+      "label": "Fallback image description",
+      "info": "Used only when the image has no Shopify alt text. Leave blank for decorative images."
     },
     {
       "type": "select",

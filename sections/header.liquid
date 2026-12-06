@@ -35,14 +35,9 @@
         <div class="logo-nav-contain layout-{{ section.settings.header_layout }}">
           {% comment %}
             Use the uploaded logo from theme settings if enabled.
-            Site name gets precedence with H1 tag on homepage, div on other pages.
           {% endcomment %}
           <div class="logo-contain">
-            {% if template.name == 'index' %}
-              <h1 class="site-logo {% if section.settings.logo %}has-image{% endif %}">
-            {% else %}
-              <div class="site-logo {% if section.settings.logo %}has-image{% endif %}">
-            {% endif %}
+            <div class="site-logo {% if section.settings.logo %}has-image{% endif %}">
               {% if section.settings.logo %}
                 {%- assign image = section.settings.logo -%}
                 <a href="{{ routes.root_url }}" class="logo-image card__image-wrapper" style="padding-top:{{ 1 | divided_by: image.aspect_ratio | times: 100 }}%">
@@ -68,11 +63,7 @@
               {% else %}
                 <a href="{{ routes.root_url }}">{{ shop.name }}</a>
               {% endif %}
-            {% if template.name == 'index' %}
-              </h1>
-            {% else %}
-              </div>
-            {% endif %}
+            </div>
           </div>
 
           <nav class="nav-bar" role="navigation">

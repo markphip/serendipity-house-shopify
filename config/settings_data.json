@@ -2302,6 +2302,7 @@
             "type": "image",
             "settings": {
               "image": "shopify://shop_images/BF3F7890-2CEF-4943-9719-53422EA33F74.png",
+              "image_description": "IOD Decor Transfers",
               "link": "shopify://collections/iron-orchid-designs-iod-transfers",
               "title": ""
             }
@@ -2310,6 +2311,7 @@
             "type": "image",
             "settings": {
               "image": "shopify://shop_images/D7FA6F41-DDF6-4745-8F54-AADA703E0E02.png",
+              "image_description": "IOD Silicone Moulds",
               "link": "shopify://collections/iron-orchid-designs-iod-moulds",
               "title": ""
             }
@@ -2318,6 +2320,7 @@
             "type": "image",
             "settings": {
               "image": "shopify://shop_images/BA1A6312-6352-4051-8C16-B2BF543A4E00.png",
+              "image_description": "IOD Decor Stamps",
               "link": "shopify://collections/iron-orchid-designs-iod-stamps",
               "title": ""
             }
@@ -2326,6 +2329,7 @@
             "type": "image",
             "settings": {
               "image": "shopify://shop_images/A5AC090D-B607-42BC-A856-EB1A2F726062.png",
+              "image_description": "IOD Paint Inlays",
               "link": "shopify://collections/iod-paint-inlays",
               "title": ""
             }
@@ -2334,6 +2338,7 @@
             "type": "image",
             "settings": {
               "image": "shopify://shop_images/savingPNG_8ceb9dcb-87a2-4f00-9acc-192ae42e59d7.jpg",
+              "image_description": "Paint Couture",
               "link": "shopify://collections/paint-couture",
               "title": ""
             }
@@ -2342,6 +2347,7 @@
             "type": "image",
             "settings": {
               "image": "shopify://shop_images/6AB26F5E-4E79-4AD8-8A64-5205B308446D.png",
+              "image_description": "DIY Paint",
               "link": "shopify://collections/diy-paint-products",
               "title": ""
             }
@@ -2359,6 +2365,7 @@
             "type": "image",
             "settings": {
               "image": "shopify://shop_images/BCACCD71-ECD3-4D44-A5FF-2A46064CCC71.jpg",
+              "image_description": "Sweet Pickins Milk Paint",
               "link": "shopify://collections/sweet-pickins-milk-paint",
               "title": ""
             }
@@ -2367,6 +2374,7 @@
             "type": "image",
             "settings": {
               "image": "shopify://shop_images/0F17EDAA-D6F1-497A-90E0-900C1A988100.png",
+              "image_description": "Paint Brushes",
               "link": "shopify://collections/brushes",
               "title": ""
             }
@@ -2375,6 +2383,7 @@
             "type": "image",
             "settings": {
               "image": "shopify://shop_images/027CCDBA-3C9C-49A6-89ED-1CC1E1E9647B.png",
+              "image_description": "Decoupage Papers & Stencils",
               "link": "shopify://collections/decoupage-stencils",
               "title": ""
             }
@@ -2383,6 +2392,7 @@
             "type": "image",
             "settings": {
               "image": "shopify://shop_images/SAVINGPNG-_W2.png",
+              "image_description": "Texture Mediums",
               "link": "shopify://collections/texture-mediums-for-texture-junkies",
               "title": ""
             }
@@ -2827,6 +2837,7 @@
         "settings": {
           "section_padding": true,
           "image": "shopify://shop_images/IMG_0422.jpg",
+          "image_description": "Michelle, founder of Serendipity House",
           "layout": "left",
           "text_align": "left",
           "title": "Meet Michelle of Serendipity House",
@@ -2873,6 +2884,37 @@
           "button_link": "shopify://collections/iod-markdowns"
         }
       },
+      "homepage_intro": {
+        "type": "homepage-intro",
+        "settings": {
+          "title": "Creative Craft Supplies, Furniture Paint & Home Décor",
+          "text": "<p>Explore furniture paint, decoupage papers and supplies for your next creative project. Shop online or visit Serendipity House in Spofford, New Hampshire, for home décor and creative workshops.</p>",
+          "alignment": "center"
+        },
+        "blocks": {
+          "iod": {
+            "type": "collection",
+            "settings": { "collection": "iron-orchid-designs", "title": "Shop Iron Orchid Designs" }
+          },
+          "transfers": {
+            "type": "collection",
+            "settings": { "collection": "iron-orchid-designs-iod-transfers", "title": "IOD Decor Transfers" }
+          },
+          "moulds": {
+            "type": "collection",
+            "settings": { "collection": "iron-orchid-designs-iod-moulds", "title": "IOD Silicone Moulds" }
+          },
+          "decoupage": {
+            "type": "collection",
+            "settings": { "collection": "decoupage-stencils", "title": "Decoupage Papers & Stencils" }
+          },
+          "workshops": {
+            "type": "collection",
+            "settings": { "collection": "local-workshops", "title": "Creative Workshops in Spofford" }
+          }
+        },
+        "block_order": ["iod", "transfers", "moulds", "decoupage", "workshops"]
+      },
       "featured_text_KfxHLG": {
         "type": "featured-text",
         "disabled": true,
@@ -2886,6 +2928,7 @@
     },
     "content_for_index": [
       "1481011869014",
+      "homepage_intro",
       "16116281690541204a",
       "simple_collection_mywbVf",
       "featured_text_KfxHLG",
