@@ -138,4 +138,14 @@ class SlideshowImagesTest < Minitest::Test
     assert_includes html, 'slide__item-video'
     assert_equal 'eager', tags(html, 'img').fetch(0)['loading']
   end
+
+  def test_decorative_image_link_uses_matching_button_label_without_changing_empty_alt
+    block = slide(1, desktop: image(1).merge('alt' => ''))
+    block['settings'].merge!('link' => '/pages/contact-us', 'button_link' => '/pages/contact-us',
+                            'button_label' => 'Contact "us" & visit')
+    html = render_slides([block])
+    assert_equal '', tags(html, 'img').fetch(0)['alt']
+    assert_equal 'Contact "us" & visit', tags(html, 'a').find { |tag| tag['class'] == 'slide__item-image' }['aria-label']
+    assert_nil tags(render_slides([slide(1)]), 'a').find { |tag| tag['class'] == 'slide__item-image' }['aria-label']
+  end
 end

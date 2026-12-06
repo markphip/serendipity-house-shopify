@@ -1,0 +1,99 @@
+{% if request.page_type == 'index' %}
+  <div class="homepage-intro homepage-intro--{{ section.settings.alignment }} featured-text section-standard">
+    <div class="contain-site-width">
+      <div class="wrapper">
+        <div class="content align-{{ section.settings.alignment }} rte">
+          {% assign default_heading = 'heading' | t %}
+          <h1>{{ section.settings.title | default: default_heading | escape }}</h1>
+          {% if section.settings.text != blank %}
+            <div class="richtext">{{ section.settings.text }}</div>
+          {% endif %}
+          {% if section.blocks.size > 0 %}
+            <ul class="homepage-intro__links">
+              {% for block in section.blocks %}
+                {% assign featured_collection = block.settings.collection %}
+                {% if featured_collection != blank %}
+                  <li {{ block.shopify_attributes }}>
+                    <a href="{{ featured_collection.url }}">{{ block.settings.title | default: featured_collection.title | escape }}</a>
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .homepage-intro .homepage-intro__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.5em 1.5em;
+    list-style: none;
+    margin: 1em 0 0;
+    padding: 0;
+  }
+  .homepage-intro--center .homepage-intro__links {
+    justify-content: center;
+  }
+  .homepage-intro--right .homepage-intro__links {
+    justify-content: flex-end;
+  }
+  .homepage-intro__links a {
+    display: inline-block;
+    padding: 0.25em 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Homepage introduction",
+  "class": "homepage-intro-section",
+  "limit": 1,
+  "max_blocks": 5,
+  "enabled_on": { "templates": ["index"] },
+  "locales": {
+    "en": { "heading": "Creative Craft Supplies, Furniture Paint & Home Décor" }
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Homepage heading",
+      "default": "Creative Craft Supplies, Furniture Paint & Home Décor",
+      "info": "The homepage's only H1. Keep this section enabled; a blank heading uses the default."
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Introduction",
+      "default": "<p>Find furniture paint, creative craft supplies and home décor online, or visit Serendipity House in Spofford, New Hampshire.</p>"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "default": "center",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection link",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "title", "label": "Link text", "info": "Uses the collection title when blank." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Homepage introduction", "category": "Text" }]
+}
+{% endschema %}

@@ -50,7 +50,7 @@
               Slide image and link
             {% endcomment %}
             {% if block.settings.link != blank %}
-              <a href="{{ block.settings.link }}" class="slide__item-image">
+              <a href="{{ block.settings.link }}" class="slide__item-image"{% if block.settings.link == block.settings.button_link and block.settings.button_label != blank %} aria-label="{{ block.settings.button_label | escape }}"{% endif %}>
             {% else %}
               <div class="slide__item-image">
             {% endif %}

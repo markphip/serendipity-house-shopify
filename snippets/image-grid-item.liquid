@@ -27,7 +27,7 @@
             data-widths="[{{ image_widths }}]"
             data-aspectratio="{{ image.aspect_ratio }}"
             data-sizes="auto"
-            alt="{{ image.alt | escape }}">
+            alt="{{ image.alt | default: block.settings.image_description | escape }}">
         </div>
       {% else %}
         {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
