@@ -2294,6 +2294,7 @@
             "disabled": true,
             "settings": {
               "image": "shopify://shop_images/BF785EF4-54EC-406A-B0A0-A7AA0C6C63F2.jpg",
+              "image_description": "",
               "link": "shopify://collections/iron-orchid-designs",
               "title": "Transfers, Moulds, Stamps & Paint Inlays"
             }
@@ -2357,6 +2358,7 @@
             "disabled": true,
             "settings": {
               "image": "shopify://shop_images/215CF077-39FE-4365-9015-6A7B075E8BA8.png",
+              "image_description": "",
               "link": "shopify://collections/daydream-apothecary-paint",
               "title": ""
             }
@@ -2402,6 +2404,7 @@
             "disabled": true,
             "settings": {
               "image": "shopify://shop_images/9C2C3D2F-09FF-48B6-81A3-5784490060FA.png",
+              "image_description": "",
               "link": "shopify://collections/workshops-kits",
               "title": ""
             }
@@ -2411,6 +2414,7 @@
             "disabled": true,
             "settings": {
               "image": "shopify://shop_images/61B01661-901E-4940-8D40-681BCFF3DE0E.jpg",
+              "image_description": "",
               "image_rollover": "shopify://shop_images/61B01661-901E-4940-8D40-681BCFF3DE0E.jpg",
               "link": "shopify://collections/diy-paint-products",
               "title": "New DIY Brushes"
@@ -2696,7 +2700,7 @@
         "type": "map",
         "settings": {
           "heading": "",
-          "address": "<h6>22 Glebe Road / Rte 9&nbsp;</h6><h6>Spofford, New Hampshire</h6><h6>Open Mon & Thurs- Sat 10-5, &nbsp;Sun 11-4</h6>",
+          "address": "<h6>22 Glebe Road / Rte 9&nbsp;</h6><h6>Spofford, New Hampshire</h6><h6>Open Mon & Thurs- Sat 10-5, &nbsp;Sun 11-4</h6><p><strong>Christmas store hours</strong><br/>Dec 21–23: 10 a.m.–5 p.m.<br/>Dec 24: 10 a.m.–4 p.m.<br/>Dec 25–26: Closed<br/>Regular hours resume Dec 27, including Dec 31 and Jan 1.</p>",
           "map_address": "22 Glebe Road Spofford NH",
           "button_text": "Get directions",
           "full_width": true,
@@ -2714,6 +2718,7 @@
         "settings": {
           "section_padding": true,
           "image": "shopify://shop_images/Share_July_29_or_LATER.jpg",
+          "image_description": "",
           "layout": "left",
           "text_align": "right",
           "title": "Thursday August 6th at 1 ET",
@@ -2876,6 +2881,7 @@
         "settings": {
           "section_padding": true,
           "image": "shopify://shop_images/IMG_4489.jpg",
+          "image_description": "",
           "layout": "left",
           "text_align": "right",
           "title": "SALE SALE SALE",
@@ -2886,34 +2892,55 @@
       },
       "homepage_intro": {
         "type": "homepage-intro",
+        "blocks": {
+          "iod": {
+            "type": "collection",
+            "settings": {
+              "collection": "iron-orchid-designs",
+              "title": "Shop Iron Orchid Designs"
+            }
+          },
+          "transfers": {
+            "type": "collection",
+            "settings": {
+              "collection": "iron-orchid-designs-iod-transfers",
+              "title": "IOD Decor Transfers"
+            }
+          },
+          "moulds": {
+            "type": "collection",
+            "settings": {
+              "collection": "iron-orchid-designs-iod-moulds",
+              "title": "IOD Silicone Moulds"
+            }
+          },
+          "decoupage": {
+            "type": "collection",
+            "settings": {
+              "collection": "decoupage-stencils",
+              "title": "Decoupage Papers & Stencils"
+            }
+          },
+          "workshops": {
+            "type": "collection",
+            "settings": {
+              "collection": "local-workshops",
+              "title": "Creative Workshops in Spofford"
+            }
+          }
+        },
+        "block_order": [
+          "iod",
+          "transfers",
+          "moulds",
+          "decoupage",
+          "workshops"
+        ],
         "settings": {
           "title": "Creative Craft Supplies, Furniture Paint & Home Décor",
           "text": "<p>Explore furniture paint, decoupage papers and supplies for your next creative project. Shop online or visit Serendipity House in Spofford, New Hampshire, for home décor and creative workshops.</p>",
           "alignment": "center"
-        },
-        "blocks": {
-          "iod": {
-            "type": "collection",
-            "settings": { "collection": "iron-orchid-designs", "title": "Shop Iron Orchid Designs" }
-          },
-          "transfers": {
-            "type": "collection",
-            "settings": { "collection": "iron-orchid-designs-iod-transfers", "title": "IOD Decor Transfers" }
-          },
-          "moulds": {
-            "type": "collection",
-            "settings": { "collection": "iron-orchid-designs-iod-moulds", "title": "IOD Silicone Moulds" }
-          },
-          "decoupage": {
-            "type": "collection",
-            "settings": { "collection": "decoupage-stencils", "title": "Decoupage Papers & Stencils" }
-          },
-          "workshops": {
-            "type": "collection",
-            "settings": { "collection": "local-workshops", "title": "Creative Workshops in Spofford" }
-          }
-        },
-        "block_order": ["iod", "transfers", "moulds", "decoupage", "workshops"]
+        }
       },
       "featured_text_KfxHLG": {
         "type": "featured-text",
