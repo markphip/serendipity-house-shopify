@@ -2716,15 +2716,15 @@
         "type": "featured-row",
         "disabled": true,
         "settings": {
-          "section_padding": true,
-          "image": "shopify://shop_images/Share_July_29_or_LATER.jpg",
+          "section_padding": false,
+          "image": "shopify://shop_images/IMG_3726.png",
           "image_description": "",
           "layout": "left",
           "text_align": "right",
-          "title": "Thursday August 6th at 1 ET",
-          "text": "<p>Mark your calendar for the most anticipated DIY drop of the year.&nbsp;</p><p>19 NEW Iron Orchid Designs products & a whole lot of fun!&nbsp;</p><p>BUNDLES available for easy 1-click shopping</p><p>Pay in Installents with your SHOP App</p><p>FREE SHIPPING on orders of $125 no code needed (excludes paint lines, liquids)</p><p>Lot’s of new content to enjoy & FOUR &nbsp;months of winter creating ahead!</p>",
+          "title": "",
+          "text": "",
           "button_label": "",
-          "button_link": "shopify://policies/shipping-policy"
+          "button_link": ""
         }
       },
       "16116283648a0889ed": {
