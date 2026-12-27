@@ -2700,7 +2700,7 @@
         "type": "map",
         "settings": {
           "heading": "",
-          "address": "<h6>22 Glebe Road / Rte 9&nbsp;</h6><h6>Spofford, New Hampshire</h6><h6>Open Mon & Thurs- Sat 10-5, &nbsp;Sun 11-4</h6><p><strong>Christmas store hours</strong><br/>Dec 21–23: 10 a.m.–5 p.m.<br/>Dec 24: 10 a.m.–4 p.m.<br/>Dec 25–26: Closed<br/>Regular hours resume Dec 27, including Dec 31 and Jan 1.</p>",
+          "address": "<h6>22 Glebe Road / Rte 9&nbsp;</h6><h6>Spofford, New Hampshire</h6><h6>Open Mon & Thurs- Sat 10-5, &nbsp;Sun 11-4</h6>",
           "map_address": "22 Glebe Road Spofford NH",
           "button_text": "Get directions",
           "full_width": true,
